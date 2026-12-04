@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شکارچی ستاره</title>
+<style>
+:root{--bg1:#ffe9c7;--bg2:#ffc4d6;--fg:#2a2540;--card:rgba(255,255,255,.72);--accent:#ffb400;--glow:rgba(255,170,0,.65);--muted:#6b6384;--sky1:#bfe0ff;--sky2:#fff0cf;--dot:rgba(255,160,0,.6);--btn1:#ffd23f;--btn2:#ff8a3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg1:#1b1146;--bg2:#4a1d6b;--fg:#f6f1ff;--card:rgba(255,255,255,.1);--accent:#ffd54a;--glow:rgba(255,213,74,.85);--muted:#b9aedd;--sky1:#120d33;--sky2:#2d1b63;--dot:#fff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg1:#1b1146;--bg2:#4a1d6b;--fg:#f6f1ff;--card:rgba(255,255,255,.1);--accent:#ffd54a;--glow:rgba(255,213,74,.85);--muted:#b9aedd;--sky1:#120d33;--sky2:#2d1b63;--dot:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;display:flex;flex-direction:column;gap:12px;padding:12px;box-sizing:border-box;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--fg);font-family:system-ui,Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+header{display:flex;justify-content:space-around;padding:12px 8px;background:var(--card);font-size:15px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.15);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+header b{display:block;font-size:22px;color:var(--accent);text-align:center}
+header span{color:var(--muted);text-align:center;display:block}
+#arena{position:relative;flex:1;overflow:hidden;border-radius:24px;box-shadow:0 8px 28px rgba(0,0,0,.2);background:radial-gradient(2px 2px at 12% 18%,var(--dot) 50%,transparent),radial-gradient(3px 3px at 78% 12%,var(--dot) 50%,transparent),radial-gradient(2px 2px at 35% 55%,var(--dot) 50%,transparent),radial-gradient(3px 3px at 88% 62%,var(--dot) 50%,transparent),radial-gradient(2px 2px at 20% 85%,var(--dot) 50%,transparent),radial-gradient(2px 2px at 60% 90%,var(--dot) 50%,transparent),linear-gradient(180deg,var(--sky1),var(--sky2))}
+.star{position:absolute;border:0;background:none;padding:0;line-height:1;cursor:pointer;color:var(--accent);filter:drop-shadow(0 0 10px var(--glow));animation:pop .2s ease-out}
+.bomb{color:inherit;filter:drop-shadow(0 0 8px rgba(255,60,60,.6))}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;padding:20px}
+#ov h1{margin:0;font-size:36px;text-shadow:0 0 18px var(--glow)}
+#ov p{margin:0;color:var(--muted);line-height:1.8}
+#go{font:inherit;font-size:18px;padding:12px 36px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#2a2540;box-shadow:0 6px 18px var(--glow);cursor:pointer}
+#go:active{transform:scale(.96)}
+</style>
+</head>
+<body>
+<header>
+  <div><span>امتیاز</span><b id="sc">۰</b></div>
+  <div><span>زمان</span><b id="tm">۴۵</b></div>
+  <div><span>رکورد</span><b id="bs">۰</b></div>
+</header>
+<div id="arena">
+  <div id="ov">
+    <h1 id="t">⭐ شکارچی ستاره</h1>
+    <p id="m">به ستاره‌ها بزن تا امتیاز بگیری.<br>به بمب 💣 نزن، وگرنه بازی تمام می‌شود!</p>
+    <button id="go">شروع</button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const arena=$('arena'),sc=$('sc'),tm=$('tm'),bs=$('bs'),ov=$('ov'),t=$('t'),m=$('m');
+const fa=n=>n.toLocaleString('fa-IR');
+let ac=null;
+function fx(kind){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const tone=(f,t0,d,type)=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)};
+    if(kind==='star'){tone(660,0,.1,'sine');tone(990,.07,.14,'sine')}
+    else if(kind==='bomb'){tone(140,0,.3,'sawtooth');tone(90,.05,.35,'square')}
+    else if(kind==='end'){tone(523,0,.18,'triangle');tone(659,.18,.18,'triangle');tone(784,.36,.3,'triangle')}
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(kind==='star'?25:kind==='bomb'?[120,60,120]:[60,40,60,40,150])}catch(e){}
+}
+const TOTAL=45;let score=0,time=TOTAL,best=0,tick=null,spawnT=null,running=false;
+try{best=+localStorage.getItem('star-best')||0}catch(e){}
+function draw(){sc.textContent=fa(score);tm.textContent=fa(time);bs.textContent=fa(best)}
+function spawn(){
+  if(!running)return;
+  const bomb=Math.random()<0.2,size=90+Math.random()*40;
+  const el=document.createElement('button');
+  el.className='star'+(bomb?' bomb':'');
+  el.textContent=bomb?'💣':'★';
+  el.style.cssText=`width:${size}px;height:${size}px;font-size:${size*.85}px;left:${Math.random()*(arena.clientWidth-size)}px;top:${Math.random()*(arena.clientHeight-size)}px`;
+  el.onpointerdown=()=>{if(!running)return;if(bomb){el.remove();end(true);return}score++;fx('star');draw();el.remove()};
+  arena.appendChild(el);
+  setTimeout(()=>el.remove(),bomb?1400:1000);
+  spawnT=setTimeout(spawn,Math.max(300,700-(TOTAL-time)*8));
+}
+function start(){
+  arena.querySelectorAll('.star').forEach(e=>e.remove());
+  score=0;time=TOTAL;running=true;ov.style.display='none';draw();
+  tick=setInterval(()=>{time--;draw();if(time<=0)end()},1000);
+  spawn();
+}
+function end(boom){
+  running=false;clearInterval(tick);clearTimeout(spawnT);
+  if(score>best){best=score;try{localStorage.setItem('star-best',best)}catch(e){}}
+  draw();
+  t.textContent=boom?'💥 بمب! باختی':'پایان!';fx(boom?'bomb':'end');
+  m.innerHTML='امتیاز تو: '+fa(score)+'<br>رکورد: '+fa(best);
+  $('go').textContent='دوباره';
+  ov.style.display='flex';
+}
+$('go').onclick=start;
+draw();
+</script>
+</body>
+</html>
